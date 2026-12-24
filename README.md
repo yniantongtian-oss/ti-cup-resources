@@ -58,6 +58,21 @@ python3 tools/contest_prep.py . --strict
 
 Exit 1 means the report has errors, or warnings when `--strict` is set. Exit 2 means the command could not read an explicit path. Details are in [tools/README.md](tools/README.md).
 
+## Compare a measured waveform with a model
+
+Use two UTF-8 CSVs with the exact header `time_s,voltage_V`. Each row holds a time in seconds and a voltage in volts. Align the trigger origins and units before comparing. The reference needs at least two points. Both time axes must increase strictly.
+
+For a reproducible exercise, generate `rc-model.csv` with the [RC step example](https://github.com/yniantongtian-oss/physics-circuit-simulation-resources) and copy the fictional [report samples](https://github.com/yniantongtian-oss/engineering-latex-templates/tree/main/templates/lab-report) into the current directory.
+
+```bash
+python tools/waveform.py rc-model.csv samples.csv
+python tools/waveform.py rc-model.csv samples.csv --max-error-v 0.15
+```
+
+The tool interpolates the reference linearly at each sample time. The four example points give a peak absolute error of about 0.1233 V at 0.2 s. RMSE gives each sample equal weight. Use a finer model grid to check interpolation error. A sample outside the reference range stops the comparison.
+
+The optional absolute error limit is inclusive. The example limit is for practice only. Without a limit the JSON verdict is `null`. Exit 0 means the comparison completed within any supplied limit, 1 means it exceeded the limit, and 2 indicates bad input. For real tests, preserve both CSVs and the JSON with the test record, document the origin of the tolerance and keep the original instrument export.
+
 ## Project and review templates
 
 | Resource | Intended use |
